@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>dB Master Pro PWA</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#6366f1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="dB Master">
+    
+    <!-- Web Manifest (Inline) -->
+    <link rel="manifest" href="data:application/manifest+json;base64,ewogICJuYW1lIjogImRCIE1hc3RlciBQcm8iLAogICJzaG9ydF9uYW1lIjogImRCIE1hc3RlciIsCiAgInN0YXJ0X3VybCI6ICIuIiwKICAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwKICAiYmFja2dyb3VuZF9jb2xvciI6ICIjMGYxNzJhIiwKICAidGhlbWVfY29sb3IiOiAiIzYzNjZmMSIsCiAgImljb25zIjogWwogICAgewogICAgICAic3JjIjogImRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxpVkJPUncwS0dnb0FBQUFOU1VoRVVnQUFBRG9BQUFPa0NBTUFBQUF6YjF3WUFBQUFCMUJNVkVYLy8vL1h6OThBQUFBQUFYYlRSVEFBRE1RQUFBeDdBQUFBUmNDSktRQUFBQU5TVVJWQitNd0FBQUFEQUFBQUI3QUR3SUFBQUFCSmRUY0FBQUFBRWxGVGsuIiwKICAgICAgInNpemVzIjogIjIzMngyMzIiLAogICAgICAidHlwZSI6ICJpbWFnZS9wbmciCiAgICB9CiAgXQp9">
+
+    <style>
+        :root {
+            --bg-body: linear-gradient(135deg, #0f172a 0%, #1e1e38 100%);
+            --glass: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --accent: #10b981;
+            --input-bg: rgba(15, 23, 42, 0.6);
+            --history-bg: rgba(255, 255, 255, 0.03);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            --bg-body: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+            --glass: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(99, 102, 241, 0.2);
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+            --primary: #4f46e5;
+            --primary-glow: rgba(79, 70, 229, 0.2);
+            --accent: #059669;
+            --input-bg: #ffffff;
+            --history-bg: rgba(99, 102, 241, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: env(safe-area-inset-top) 15px env(safe-area-inset-bottom) 15px;
+        }
+
+        .theme-switch {
+            position: fixed; top: 15px; right: 15px; z-index: 100;
+            background: var(--glass); border: 1px solid var(--glass-border);
+            width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; 
+            backdrop-filter: blur(10px); box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .app-container {
+            width: 100%; max-width: 480px; margin-top: 50px;
+            background: var(--glass); backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border); border-radius: 40px;
+            padding: 2.2rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+            height: fit-content; transition: var(--transition);
+        }
+
+        .header h1 { 
+            font-size: 1.5rem; font-weight: 900; text-align: center; margin-bottom: 1.5rem;
+            background: linear-gradient(to right, var(--primary), #ec4899);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .tab-group { display: flex; background: rgba(0,0,0,0.1); padding: 5px; border-radius: 18px; margin-bottom: 1.5rem; }
+        .tab-btn { flex: 1; padding: 12px; border: none; background: transparent; color: var(--text-sub); font-weight: 700; border-radius: 14px; cursor: pointer; font-size: 0.8rem; }
+        .tab-btn.active { background: var(--primary); color: white; box-shadow: 0 6px 15px var(--primary-glow); }
+
+        .mode-pill { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+        .mode-tag { flex: 1; padding: 10px; border-radius: 100px; text-align: center; font-size: 0.7rem; font-weight: 800; cursor: pointer; border: 1px solid var(--glass-border); color: var(--text-sub); }
+        .mode-tag.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .input-box { margin-bottom: 1.2rem; }
+        .input-label { font-size: 0.65rem; font-weight: 800; color: var(--text-sub); margin-bottom: 8px; display: block; letter-spacing: 0.1em; }
+
+        input, select {
+            background: var(--input-bg); border: 1px solid var(--glass-border);
+            color: var(--text-main); padding: 16px; border-radius: 18px; font-size: 1rem; width: 100%; transition: var(--transition);
+        }
+        input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 4px var(--primary-glow); }
+
+        .btn-main {
+            width: 100%; padding: 18px; border: none; border-radius: 20px;
+            background: var(--primary); color: white; font-weight: 800;
+            font-size: 1.1rem; cursor: pointer; margin-top: 10px;
+            box-shadow: 0 10px 20px var(--primary-glow); transition: var(--transition);
+        }
+        .btn-main:active { transform: scale(0.96); }
+
+        #result-card {
+            margin-top: 1.8rem; padding: 2rem; border-radius: 30px;
+            background: var(--history-bg); border: 2px solid var(--primary);
+            text-align: center; display: none; animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes pop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .val-display { font-size: 2.8rem; font-weight: 900; color: var(--accent); font-family: 'JetBrains Mono', monospace; text-shadow: 0 0 15px rgba(16, 185, 129, 0.2); }
+        .val-unit { font-size: 0.75rem; color: var(--text-sub); font-weight: 700; margin-top: 5px; }
+
+        .comp-table { width: 100%; margin-top: 1.5rem; font-size: 0.75rem; border-top: 1px solid var(--glass-border); padding-top: 1rem; }
+        .comp-row { display: flex; justify-content: space-between; padding: 6px 0; color: var(--text-sub); }
+        .comp-val { color: var(--text-main); font-weight: 700; }
+
+        .history-panel { margin-top: 2rem; }
+        .history-item { background: var(--history-bg); padding: 12px 18px; border-radius: 18px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; border-left: 4px solid var(--primary); }
+    </style>
+</head>
+<body data-theme="dark">
+
+<button class="theme-switch" onclick="toggleTheme()" id="theme-icon">🌙</button>
+
+<div class="app-container">
+    <div class="header">
+        <h1>dB MASTER <span style="font-weight: 300; color: var(--text-main)">PRO</span></h1>
+    </div>
+
+    <div class="tab-group">
+        <button id="tab-to" class="tab-btn active" onclick="switchTab('toDB')">FIND dB</button>
+        <button id="tab-from" class="tab-btn" onclick="switchTab('fromDB')">VALUE</button>
+    </div>
+
+    <div class="mode-pill">
+        <div id="m-v" class="mode-tag active" onclick="setMode('V')">VOLTAGE (20log)</div>
+        <div id="m-p" class="mode-tag" onclick="setMode('P')">POWER (10log)</div>
+    </div>
+
+    <div class="input-box">
+        <label class="input-label">Reference Level</label>
+        <div style="display: flex; gap: 10px;">
+            <input type="number" id="v_ref" value="1" step="any" placeholder="1.00">
+            <select id="u_ref" onchange="checkRef(this)" style="width: 130px;">
+                <option value="1">V / W</option>
+                <option value="0.001">mV / mW</option>
+                <option value="0.77459">dBu (0.775)</option>
+                <option value="1.0">dBV (1.0)</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="panel-meas" class="input-box">
+        <label class="input-label">Measured Input</label>
+        <div style="display: flex; gap: 10px;">
+            <input type="number" id="v_meas" step="any" placeholder="0.00">
+            <select id="u_meas" style="width: 100px;">
+                <option value="1">Unit</option>
+                <option value="0.001">milli</option>
+                <option value="0.000001">micro</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="panel-db" class="input-box" style="display: none;">
+        <label class="input-label">Decibels (dB)</label>
+        <input type="number" id="db_input" step="any" placeholder="e.g. +6.02">
+    </div>
+
+    <button class="btn-main" onclick="calc()">RUN CALCULATION</button>
+
+    <div id="result-card">
+        <div class="val-display" id="res-val">0.00</div>
+        <div class="val-unit" id="res-unit">TOTAL GAIN/LOSS</div>
+        <div id="comp-ui" class="comp-table"></div>
+        <button onclick="copy()" style="background:none; border:none; color:var(--primary); font-size:0.65rem; margin-top:15px; cursor:pointer; font-weight:800;">[ COPY RESULT ]</button>
+    </div>
+
+    <div class="history-panel">
+        <label class="input-label">Recent Logs</label>
+        <div id="history-list"></div>
+    </div>
+</div>
+
+<script>
+    // Service Worker for PWA Offline Support
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            const sw = `self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));`;
+            const blob = new Blob([sw], { type: 'application/javascript' });
+            navigator.serviceWorker.register(URL.createObjectURL(blob));
+        });
+    }
+
+    let mode = 'V', tab = 'toDB', historyData = [];
+    const scales = [
+        { s: 'G', f: 1e9 }, { s: 'M', f: 1e6 }, { s: 'k', f: 1e3 },
+        { s: '', f: 1 }, { s: 'm', f: 1e-3 }, { s: 'μ', f: 1e-6 }, { s: 'n', f: 1e-9 }
+    ];
+
+    function toggleTheme() {
+        const b = document.body;
+        const isDark = b.getAttribute('data-theme') === 'dark';
+        b.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        document.getElementById('theme-icon').innerText = isDark ? '☀️' : '🌙';
+    }
+
+    function switchTab(t) {
+        tab = t;
+        document.getElementById('tab-to').classList.toggle('active', t === 'toDB');
+        document.getElementById('tab-from').classList.toggle('active', t === 'fromDB');
+        document.getElementById('panel-meas').style.display = t === 'toDB' ? 'block' : 'none';
+        document.getElementById('panel-db').style.display = t === 'fromDB' ? 'block' : 'none';
+        document.getElementById('result-card').style.display = 'none';
+    }
+
+    function setMode(m) {
+        mode = m;
+        document.getElementById('m-v').classList.toggle('active', m === 'V');
+        document.getElementById('m-p').classList.toggle('active', m === 'P');
+    }
+
+    function checkRef(sel) {
+        const inp = document.getElementById('v_ref');
+        const isStd = sel.value === "0.77459" || sel.value === "1.0";
+        if(isStd) { inp.value = 1; inp.readOnly = true; inp.style.opacity = 0.3; }
+        else { inp.readOnly = false; inp.style.opacity = 1; }
+    }
+
+    function format(v, unitBase) {
+        const a = Math.abs(v);
+        if (a === 0) return "0 " + unitBase;
+        const s = scales.find(x => a >= x.f) || scales[scales.length-1];
+        return (v/s.f).toFixed(3).replace(/\.?0+$/, "") + " " + s.s + unitBase;
+    }
+
+    function calc() {
+        // Haptic Feedback Simulation for Mobile
+        if(window.navigator.vibrate) window.navigator.vibrate(15);
+
+        const ref = (parseFloat(document.getElementById('v_ref').value) || 0) * parseFloat(document.getElementById('u_ref').value);
+        if (ref <= 0) return alert("Please enter a valid reference");
+        
+        let db, real, logM = mode === 'V' ? 20 : 10, unit = mode === 'V' ? 'V' : 'W';
+        
+        if (tab === 'toDB') {
+            const meas = (parseFloat(document.getElementById('v_meas').value) || 0) * parseFloat(document.getElementById('u_meas').value);
+            if (meas <= 0) return alert("Measured value must be > 0");
+            db = logM * Math.log10(meas/ref);
+            real = meas;
+            document.getElementById('res-val').innerText = db.toFixed(2);
+            document.getElementById('res-unit').innerText = "dB (RELATIVE)";
+        } else {
+            db = parseFloat(document.getElementById('db_input').value) || 0;
+            real = ref * Math.pow(10, db/logM);
+            document.getElementById('res-val').innerText = format(real, unit);
+            document.getElementById('res-unit').innerText = "REAL VALUE AT " + db + " dB";
+        }
+
+        // Auto-Scale UI
+        let html = `<div class="comp-row"><span>Base Unit</span><span class="comp-val">${real.toFixed(6)} ${unit}</span></div>`;
+        if(mode === 'V') {
+            html += `<div class="comp-row"><span>dBu (Pro)</span><span class="comp-val">${(20*Math.log10(real/0.77459)).toFixed(2)} dBu</span></div>`;
+            html += `<div class="comp-row"><span>dBV (Cons)</span><span class="comp-val">${(20*Math.log10(real/1.0)).toFixed(2)} dBV</span></div>`;
+        }
+        document.getElementById('comp-ui').innerHTML = html;
+        document.getElementById('result-card').style.display = 'block';
+
+        // History Update
+        const log = { t: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}), d: db.toFixed(1), r: format(real, unit) };
+        historyData.unshift(log); if(historyData.length > 4) historyData.pop();
+        document.getElementById('history-list').innerHTML = historyData.map(h => `
+            <div class="history-item"><span>${h.t} • ${h.d} dB</span><strong>${h.r}</strong></div>
+        `).join('');
+    }
+
+    function copy() {
+        const val = document.getElementById('res-val').innerText;
+        navigator.clipboard.writeText(val);
+        alert("Copied: " + val);
+    }
+</script>
+</body>
+</html>
